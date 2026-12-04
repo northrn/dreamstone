@@ -1,5 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from 'v0-sdk'
+import { isSafeResourceId } from '@/lib/resource-id'
+
+function invalidChatIdResponse(chatId: string) {
+  if (isSafeResourceId(chatId)) return null
+
+  return NextResponse.json({ error: 'Chat ID is invalid' }, { status: 400 })
+}
 
 export async function GET(
   request: NextRequest,
@@ -14,6 +21,9 @@ export async function GET(
         { status: 400 },
       )
     }
+
+    const invalidChatId = invalidChatIdResponse(chatId)
+    if (invalidChatId) return invalidChatId
 
     const v0 = createClient({
       apiKey: process.env.V0_API_KEY,
@@ -61,6 +71,9 @@ export async function DELETE(
       )
     }
 
+    const invalidChatId = invalidChatIdResponse(chatId)
+    if (invalidChatId) return invalidChatId
+
     const v0 = createClient({
       apiKey: process.env.V0_API_KEY,
     })
@@ -106,6 +119,9 @@ export async function PATCH(
         { status: 400 },
       )
     }
+
+    const invalidChatId = invalidChatIdResponse(chatId)
+    if (invalidChatId) return invalidChatId
 
     if (!name || typeof name !== 'string' || name.trim().length === 0) {
       return NextResponse.json(

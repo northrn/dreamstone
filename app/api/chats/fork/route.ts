@@ -1,16 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { v0 } from 'v0-sdk'
 import { getUserIP, associateProjectWithIP } from '@/lib/rate-limiter'
+import { isSafeResourceId } from '@/lib/resource-id'
 
 export async function POST(request: NextRequest) {
   try {
     const { chatId, projectId } = await request.json()
 
-    if (!chatId) {
+    if (!chatId || typeof chatId !== 'string') {
       return NextResponse.json(
         { error: 'Chat ID is required' },
         { status: 400 },
       )
+    }
+
+    if (!isSafeResourceId(chatId)) {
+      return NextResponse.json({ error: 'Chat ID is invalid' }, { status: 400 })
     }
 
     // Get user's IP

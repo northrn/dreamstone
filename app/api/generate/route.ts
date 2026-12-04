@@ -1,6 +1,7 @@
 import { v0 } from 'v0-sdk'
 import { NextRequest, NextResponse } from 'next/server'
 import { checkRateLimit, getUserIdentifier, getUserIP, associateProjectWithIP } from '@/lib/rate-limiter'
+import { isSafeResourceId } from '@/lib/resource-id'
 
 export async function POST(request: NextRequest) {
   try {
@@ -19,6 +20,10 @@ export async function POST(request: NextRequest) {
         { error: 'Message is required and must be a string' },
         { status: 400 },
       )
+    }
+
+    if (chatId !== undefined && chatId !== null && !isSafeResourceId(chatId)) {
+      return NextResponse.json({ error: 'Chat ID is invalid' }, { status: 400 })
     }
 
     // Check rate limit for ALL generations (both new and existing chats)

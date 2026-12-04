@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { v0 } from 'v0-sdk'
+import { isSafeResourceId } from '@/lib/resource-id'
 
 export async function POST(request: NextRequest) {
   try {
@@ -14,6 +15,19 @@ export async function POST(request: NextRequest) {
             chatId: !!chatId,
             versionId: !!versionId,
           },
+        },
+        { status: 400 },
+      )
+    }
+
+    if (
+      !isSafeResourceId(projectId) ||
+      !isSafeResourceId(chatId) ||
+      !isSafeResourceId(versionId)
+    ) {
+      return NextResponse.json(
+        {
+          error: 'projectId, chatId, and versionId are invalid',
         },
         { status: 400 },
       )
