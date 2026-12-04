@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { v0 } from 'v0-sdk'
+import { isSafeResourceId } from '@/lib/resource-id'
 
 export async function GET(
   request: NextRequest,
@@ -11,6 +12,13 @@ export async function GET(
     if (!projectId) {
       return NextResponse.json(
         { error: 'Project ID is required' },
+        { status: 400 },
+      )
+    }
+
+    if (!isSafeResourceId(projectId)) {
+      return NextResponse.json(
+        { error: 'Project ID is invalid' },
         { status: 400 },
       )
     }
